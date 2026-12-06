@@ -46,6 +46,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .main::-webkit-scrollbar,.list::-webkit-scrollbar{width:8px}.main::-webkit-scrollbar-thumb{background:#ffffff1a;border-radius:4px}
 .hero{display:flex;align-items:center;gap:28px;animation:rise .35s ease}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.hero.still{animation:none}
 .hero img{width:132px;height:132px;border-radius:32px;box-shadow:0 20px 60px #000a,0 0 0 1px var(--line)}
 .kick{font-size:12.5px;text-transform:uppercase;letter-spacing:1.6px;font-weight:650;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero h1{font-size:54px;line-height:1;letter-spacing:-1.8px;font-weight:750;margin:6px 0 10px}
@@ -74,10 +75,13 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .note.first{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
 .nh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .nh b{font-size:15px}.nh small{color:var(--mut);font-size:12px;margin-left:auto}
-.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#ffffff12}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#ffffff12;white-space:nowrap;flex:none}
 .tag.new{background:var(--acc);color:#000}
-.md h4{font-size:14px;margin:10px 0 6px;color:#fff}.md h4:first-child{margin-top:0}
-.md ul{padding-left:18px;margin:4px 0}.md li{color:#c4c4cc;margin:3px 0;font-size:13.5px}.md p{color:#c4c4cc;font-size:13.5px;margin:4px 0}
+.md h4{font-size:14.5px;margin:14px 0 6px;color:#fff;display:flex;gap:8px;align-items:baseline}.md h4:first-child{margin-top:2px}
+.md ul{list-style:none;padding:0;margin:4px 0 6px;display:grid;gap:5px}
+.md li{color:#c4c4cc;font-size:13.5px;display:flex;gap:9px;align-items:baseline;padding:7px 10px;border-radius:10px;background:#ffffff06}
+.md .em{flex:none;width:20px;text-align:center;font-size:14px;line-height:1}
+.md p.foot{margin-top:10px;font-size:12px;color:var(--mut)}.md p{color:#c4c4cc;font-size:13.5px;margin:4px 0}
 .md code{font:12px Consolas,monospace;background:#ffffff12;padding:1px 5px;border-radius:5px}
 .more{margin-top:8px;font-size:12.5px;color:var(--acc)}
 

@@ -31,13 +31,14 @@ async function detect(app, appsDir) {
     const p = path.join(appsDir, app.id, app.exe);
     return fs.existsSync(p) ? { path: p } : null;
   }
-  const v = await regFind(app.regName);
+  let v = null; // regName peut être une liste (ancien nom accepté)
+  for (const n of [].concat(app.regName || [])) { v = await regFind(n); if (v) break; }
   const cands = [];
   if (v) {
     if (v.InstallLocation) cands.push(path.join(cleanPath(v.InstallLocation), app.exe));
     if (v.DisplayIcon) { const d = cleanPath(v.DisplayIcon); cands.push(d.toLowerCase().endsWith('.exe') && path.basename(d).toLowerCase() === app.exe.toLowerCase() ? d : path.join(path.dirname(d), app.exe)); }
   }
-  if (app.defaultDir) cands.push(path.join(expand(app.defaultDir), app.exe));
+  for (const d of [].concat(app.defaultDir || [])) cands.push(path.join(expand(d), app.exe));
   const p = cands.find(c => c && fs.existsSync(c));
   if (!p) return null;
   return { path: p, version: v && v.DisplayVersion, uninstall: v && (v.QuietUninstallString || v.UninstallString) };

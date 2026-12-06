@@ -24,10 +24,12 @@ module.exports = [
     color: '#a78bfa', color2: '#ec4899',
   },
   {
-    id: 'creatordesk', name: 'CreatorDesk', repo: 'Youtube-Studio', asset: /^CreatorDesk-Setup\.exe$/i,
-    type: 'inno', exe: 'creatordesk.exe', regName: 'CreatorDesk', defaultDir: '%LOCALAPPDATA%\\Programs\\CreatorDesk',
+    // ex-CreatorDesk : même identifiant, même dossier de programme et même .exe
+    id: 'creatordesk', name: 'Studiora', repo: 'Youtube-Studio', asset: /^(Studiora|CreatorDesk)-Setup\.exe$/i,
+    type: 'inno', exe: 'creatordesk.exe', regName: ['Studiora', 'CreatorDesk'],
+    defaultDir: ['%LOCALAPPDATA%\\Programs\\Studiora', '%LOCALAPPDATA%\\Programs\\CreatorDesk'],
     tagline: 'Studio YouTube',
-    desc: 'Le studio de ta chaîne YouTube : statistiques, vidéos, commentaires et abonnés.',
-    color: '#f43f5e', color2: '#f97316',
+    desc: 'Le studio de ta chaîne YouTube, sur PC et iPhone : statistiques, vidéos, commentaires et revenus.',
+    color: '#ff2a2f', color2: '#8a0010',
   },
 ];
