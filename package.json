@@ -1,0 +1,59 @@
+{
+  "name": "orbit-launcher",
+  "productName": "Orbit",
+  "version": "1.0.0",
+  "description": "Le launcher qui installe, met à jour et lance tes applications",
+  "author": "Racim DJEZZAR",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.radj20.orbit",
+    "productName": "Orbit",
+    "artifactName": "Orbit-Setup.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Orbit",
+      "language": "1036"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RaDJ20",
+        "repo": "Orbit",
+        "private": true
+      }
+    ]
+  },
+  "allowScripts": {
+    "electron@45.6.1": true,
+    "electron-winstaller": false
+  }
+}

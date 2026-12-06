@@ -1,0 +1,62 @@
+# Fabrique Orbit-Setup.exe à chaque envoi sur main, et publie la Release vX.Y.Z.
+# Orbit se met à jour tout seul en lisant cette Release (fichier latest.yml).
+name: Orbit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Numéro de version
+        shell: bash
+        run: |
+          V="1.0.${{ github.run_number }}"
+          npm version "$V" --no-git-tag-version --allow-same-version
+          echo "V=$V" >> "$GITHUB_ENV"
+      - run: npm ci
+      # La clé GitHub en lecture seule (secret ORBIT_UPDATE_TOKEN) est mise dans l'appli, jamais dans le dépôt
+      - name: Clé de mise à jour
+        shell: bash
+        env:
+          T: ${{ secrets.ORBIT_UPDATE_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "::error::Le secret ORBIT_UPDATE_TOKEN manque (voir README)"; exit 1; fi
+          node -e "const k=[...'orbit-launcher'].map(c=>c.charCodeAt(0));const b=Buffer.from([...Buffer.from(process.env.T)].map((v,i)=>v^k[i%k.length])).toString('base64');require('fs').writeFileSync('src/token.js','const k=[...\"orbit-launcher\"].map(c=>c.charCodeAt(0));module.exports=Buffer.from([...Buffer.from(\"'+b+'\",\"base64\")].map((v,i)=>v^k[i%k.length])).toString();')"
+      - name: Fabriquer Orbit-Setup.exe
+        run: npx electron-builder --win nsis --publish never
+      - name: Écrire les nouveautés
+        shell: bash
+        run: |
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE=HEAD; fi
+          {
+            echo "## Nouveautés"
+            echo
+            git log --no-merges --reverse --format='### %s%n%b%n' $RANGE | grep -viE '^(Co-Authored-By|Signed-off-by):' | sed 's/^### ### /### /' | cat -s
+            echo
+            echo "---"
+            echo
+            echo "**Installer** : télécharge **Orbit-Setup.exe** et lance-le. Ensuite, Orbit se met à jour tout seul."
+          } > notes.md
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          name: Orbit ${{ env.V }}
+          make_latest: true
+          body_path: notes.md
+          files: |
+            dist/Orbit-Setup.exe
+            dist/Orbit-Setup.exe.blockmap
+            dist/latest.yml
