@@ -32,4 +32,11 @@ module.exports = [
     desc: 'Le studio de ta chaîne YouTube, sur PC et iPhone : statistiques, vidéos, commentaires et revenus.',
     color: '#ff2a2f', color2: '#8a0010',
   },
+  {
+    id: 'applyflow', name: 'ApplyFlow', repo: 'ApplyFlow', asset: /^ApplyFlow-Setup\.exe$/i,
+    type: 'nsis', exe: 'ApplyFlow.exe', regName: 'ApplyFlow', defaultDir: '%LOCALAPPDATA%\\Programs\\ApplyFlow',
+    tagline: 'Recherche d’alternance',
+    desc: 'Cherche des offres d’alternance près de chez toi toutes les 6 heures, prépare tes messages et suit tes candidatures.',
+    color: '#4b3cf5', color2: '#00c4a7',
+  },
 ];
