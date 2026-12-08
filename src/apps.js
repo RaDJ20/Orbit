@@ -42,7 +42,8 @@ module.exports = [
   },
   {
     id: 'kodo', name: 'Kodo', repo: 'Kodo', asset: /^Kodo-Setup\.exe$/i,
-    type: 'nsis', exe: 'Kodo.exe', regName: 'Kodo', defaultDir: '%LOCALAPPDATA%\\Programs\\Kodo',
+    type: 'nsis', exe: 'Kodo.exe', regName: 'Kodo', installDir: 'D:\\Programmes\\Kodo',
+    defaultDir: ['D:\\Programmes\\Kodo', '%LOCALAPPDATA%\\Programs\\Kodo'],
     tagline: 'Apprendre à coder', bannerPos: '60% center',
     desc: 'Un éditeur de code avec un mentor qui t’explique chaque mot (int, if, class…), relit ton code et te guide pour tes mods Minecraft, jeux et applis.',
     color: '#2b7bff', color2: '#18e4f4',

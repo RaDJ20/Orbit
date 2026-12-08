@@ -61,6 +61,11 @@ async function install(app, file, appsDir) {
     return target;
   }
   const args = app.type === 'inno' ? ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-'] : ['/S', '/currentuser'];
+  // dossier d'installation choisi (ex. sur D:) ; /D= doit être le dernier argument et sans espace
+  if (app.type === 'nsis' && app.installDir) {
+    const dir = expand(app.installDir);
+    if (!/\s/.test(dir) && fs.existsSync(path.parse(dir).root)) args.push('/D=' + dir);
+  }
   const code = await new Promise((res, rej) => {
     const p = spawn(file, args, { windowsHide: true });
     p.on('error', rej); p.on('exit', res);
