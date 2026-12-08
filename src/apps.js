@@ -13,7 +13,7 @@ module.exports = [
   {
     id: 'airview', name: 'AirView', repo: 'AirView', asset: /^AirView\.exe$/i,
     type: 'portable', exe: 'AirView.exe',
-    tagline: 'Recopie d’écran',
+    tagline: 'Recopie d’écran', bannerPos: '22% center',
     desc: 'Affiche l’écran de ton iPhone ou de ton Android sur le PC, net jusqu’en 4K.',
     color: '#38bdf8', color2: '#0ea5e9',
   },
