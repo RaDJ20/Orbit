@@ -45,6 +45,6 @@ module.exports = [
     type: 'nsis', exe: 'Kodo.exe', regName: 'Kodo', defaultDir: '%LOCALAPPDATA%\\Programs\\Kodo',
     tagline: 'Apprendre à coder', bannerPos: '60% center',
     desc: 'Un éditeur de code avec un mentor qui t’explique chaque mot (int, if, class…), relit ton code et te guide pour tes mods Minecraft, jeux et applis.',
-    color: '#8b7bff', color2: '#5ee0c1',
+    color: '#2b7bff', color2: '#18e4f4',
   },
 ];
