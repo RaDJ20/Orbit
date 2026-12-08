@@ -24,7 +24,10 @@ const avatar = (p, cls = '') => { const g = GRADS[(p.color || 0) % 8]; return `<
 const stat = id => (me() && me().stats && me().stats[id]) || { launches: 0, seconds: 0, last: 0 };
 const isFav = id => !!(me() && me().favorites.includes(id));
 const isRun = id => running.includes(id);
-const art = a => `style="--c1:${a.color};--c2:${a.color2}"`;
+const art = a => `style="--c1:${a.color};--c2:${a.color2};--bp:${a.bannerPos || 'center'}"`;
+/* Fond illustré de l'appli (ui/banners/<id>.webp), sinon le dégradé de ses couleurs */
+const bgi = a => a.banner ? `<img class="bgimg" src="banners/${a.id}.webp" alt="">` : '';
+const hb = a => a.banner ? 'has-bg' : '';
 
 /* ── Emojis des nouveautés : choisis d'après les mots du texte (le premier qui correspond) ── */
 const EMO = [
@@ -124,7 +127,7 @@ function card(a) {
   const tag = prog[a.id] ? '<span class="pill acc">En cours…</span>' : isRun(a.id) ? '<span class="pill live">Ouverte</span>' : a.update ? '<span class="pill up">Mise à jour</span>' : !a.installed ? '<span class="pill">À installer</span>' : '';
   const s = stat(a.id);
   return `<article class="card" data-go="app" data-id="${a.id}">
-    <div class="cart" ${art(a)}><img class="blur" src="icons/${a.id}.png" alt=""><img class="ic" src="icons/${a.id}.png" alt="">${tag}${star(a)}
+    <div class="cart ${hb(a)}" ${art(a)}>${bgi(a)}<img class="blur" src="icons/${a.id}.png" alt=""><img class="ic" src="icons/${a.id}.png" alt="">${tag}${star(a)}
       <div class="hov">${cta(a, 'sm')}</div>${prog[a.id] ? `<span class="cbar"><i data-pfill="${a.id}" style="width:${pct(prog[a.id])}%"></i></span>` : ''}</div>
     <b>${esc(a.name)}</b><small data-ptxt="${a.id}">${esc(prog[a.id] ? status(a) : a.installed && s.seconds >= 60 ? dur(s.seconds) + ' d’utilisation' : a.tagline)}</small></article>`;
 }
@@ -136,16 +139,16 @@ function pageHome() {
   const feat = apps;
   if (slide >= feat.length) slide = 0;
   const hero = `<section class="hero" id="hero">
-    <div class="slides">${feat.map((a, i) => `<div class="slide ${i === slide ? 'on' : ''}" ${art(a)}>
-      <div class="sart"><img class="blur" src="icons/${a.id}.png" alt=""><img class="big" src="icons/${a.id}.png" alt=""></div>
-      <div class="scopy"><span class="kick">${esc(a.tagline)}</span><h1>${esc(a.name)}</h1><p>${esc(a.desc)}</p>
+    <div class="slides">${feat.map((a, i) => `<div class="slide ${i === slide ? 'on' : ''} ${hb(a)}" ${art(a)}>
+      <div class="sart">${bgi(a)}<img class="blur" src="icons/${a.id}.png" alt=""><img class="big" src="icons/${a.id}.png" alt=""></div>
+      <div class="scopy">${a.banner ? `<img class="slogo" src="icons/${a.id}.png" alt="">` : ''}<span class="kick">${esc(a.tagline)}</span><h1>${esc(a.name)}</h1><p>${esc(a.desc)}</p>
         <div class="srow">${cta(a)}<button class="ghost" data-go="app" data-id="${a.id}">Voir la fiche</button>${star(a)}</div></div></div>`).join('')}</div>
     <div class="rail">${feat.map((a, i) => `<button class="ri ${i === slide ? 'on' : ''}" data-slide="${i}"><i class="tm"></i><img src="icons/${a.id}.png" alt=""><span><b>${esc(a.name)}</b><small>${esc(status(a))}</small></span></button>`).join('')}</div>
   </section>`;
 
   const recent = apps.filter(a => a.installed && stat(a.id).last).sort((x, y) => stat(y.id).last - stat(x.id).last).slice(0, 4);
   const resume = recent.length ? sectionHead('Reprendre', `<button class="link" data-go="library">Toute la bibliothèque ›</button>`) + `<div class="wrow">${recent.map(a => { const s = stat(a.id); return `<article class="wcard" data-go="app" data-id="${a.id}">
-      <div class="wart" ${art(a)}><img src="icons/${a.id}.png" alt=""></div>
+      <div class="wart ${hb(a)}" ${art(a)}>${bgi(a)}<img src="icons/${a.id}.png" alt=""></div>
       <div class="winfo"><b>${esc(a.name)}</b><small>${isRun(a.id) ? '<span class="dotLive"></span>Ouverte en ce moment' : 'Lancée ' + esc(ago(s.last))} · ${dur(s.seconds)}</small></div>${cta(a, 'sm')}</article>`; }).join('')}</div>` : '';
 
   const ups = apps.filter(a => a.update && !prog[a.id]);
@@ -153,7 +156,7 @@ function pageHome() {
 
   const feed = apps.filter(a => a.notes[0]).map(a => ({ a, n: a.notes[0] })).sort((x, y) => new Date(y.n.date) - new Date(x.n.date));
   const news = feed.length ? sectionHead('Dernières nouveautés') + `<div class="news">${feed.map(({ a, n }, i) => { const t = noteTitle(a, n, 0); return `<article class="ncard ${i === 0 ? 'wide' : ''}" data-go="app" data-id="${a.id}">
-      <div class="nart" ${art(a)}><img class="blur" src="icons/${a.id}.png" alt=""><img class="ic" src="icons/${a.id}.png" alt=""><span class="pill">${esc(prettyTag(n.tag))}</span></div>
+      <div class="nart ${hb(a)}" ${art(a)}>${bgi(a)}<img class="blur" src="icons/${a.id}.png" alt=""><img class="ic" src="icons/${a.id}.png" alt=""><span class="pill">${esc(prettyTag(n.tag))}</span></div>
       <div class="nbody"><small>${esc(a.name)} · ${esc(ago(n.date))}</small><b>${esc(t)}</b><p>${esc(excerpt(n, t))}</p></div></article>`; }).join('')}</div>` : '';
 
   const disc = apps.filter(a => !a.installed);
@@ -193,8 +196,8 @@ function pageApp() {
     ['Taille', a.latest && a.latest.size ? mo(a.latest.size) : '—'],
     ['Type', a.type === 'portable' ? 'Sans installation' : 'Installée dans Windows'],
   ];
-  return `<section class="banner" ${art(a)}><img class="blur" src="icons/${a.id}.png" alt=""><img class="big" src="icons/${a.id}.png" alt="">
-      <div class="bcopy"><span class="kick">${esc(a.tagline)}</span><h1>${esc(a.name)}</h1><p>${esc(a.desc)}</p></div></section>
+  return `<section class="banner ${hb(a)}" ${art(a)}>${bgi(a)}<img class="blur" src="icons/${a.id}.png" alt=""><img class="big" src="icons/${a.id}.png" alt="">
+      <div class="bcopy">${a.banner ? `<img class="slogo" src="icons/${a.id}.png" alt="">` : ''}<span class="kick">${esc(a.tagline)}</span><h1>${esc(a.name)}</h1><p>${esc(a.desc)}</p></div></section>
     <div class="detail">
       <div class="dmain">
         <div class="tiles">

@@ -310,3 +310,17 @@ small .dotLive{margin-right:6px;vertical-align:1px}
 .toast{padding:12px 16px;border-radius:12px;background:#1f1f26;box-shadow:0 10px 30px #000a,inset 0 0 0 1px var(--line2);font-size:13px;max-width:360px;animation:rise .2s}
 
 @media (max-width:1180px){.hero{grid-template-columns:1fr}.rail{display:none}.news{grid-template-columns:repeat(2,1fr)}.ncard.wide{grid-column:span 2}.detail{grid-template-columns:1fr 290px}.tiles.four{grid-template-columns:repeat(2,1fr)}}
+
+/* fonds illustrés des applis (ui/banners) */
+.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--bp,center);pointer-events:none}
+.has-bg .blur{display:none}
+.slide.has-bg .sart .big,.banner.has-bg .big{display:none}
+.slide.on .bgimg{animation:kb 16s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}}
+.banner .bgimg{animation:kb 16s ease-out both}
+.slogo{display:block;width:64px;height:64px;border-radius:16px;margin-bottom:16px;box-shadow:0 14px 34px #000b,0 0 0 1px #ffffff26}
+.cart.has-bg::after,.nart.has-bg::after,.wart.has-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#0006,transparent)}
+.cart.has-bg .ic,.nart.has-bg .ic,.wart.has-bg img:not(.bgimg){z-index:1}
+.cart.has-bg .pill,.cart.has-bg .star,.cart.has-bg .hov,.cart.has-bg .cbar,.nart.has-bg .pill{z-index:2}
+.banner.has-bg{height:380px}
+.banner.has-bg::after{background:linear-gradient(90deg,#0b0b10f2 0%,#0b0b10c8 38%,#0b0b1030 72%,transparent),linear-gradient(0deg,var(--bg) 0%,transparent 40%)}

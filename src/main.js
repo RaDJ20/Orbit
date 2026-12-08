@@ -12,10 +12,10 @@ let token = process.env.ORBIT_TOKEN || '';
 try { if (!token) token = require('./token'); } catch (e) {}
 gh.setToken(token);
 
-if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
-
 // ORBIT_DATA : dossier de données séparé pour tester sans toucher aux vrais réglages
 if (process.env.ORBIT_DATA && !app.isPackaged) app.setPath('userData', process.env.ORBIT_DATA);
+if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
+
 const DATA = app.getPath('userData');
 const APPS_DIR = path.join(process.env.LOCALAPPDATA || DATA, 'Orbit', 'apps');
 const DL_DIR = path.join(os.tmpdir(), 'orbit-downloads');
@@ -84,6 +84,7 @@ async function appInfo(a) {
   const latest = r && r.latest;
   return {
     id: a.id, name: a.name, tagline: a.tagline, desc: a.desc, color: a.color, color2: a.color2, type: a.type,
+    banner: fs.existsSync(path.join(__dirname, '..', 'ui', 'banners', a.id + '.webp')), bannerPos: a.bannerPos || 'center',
     installed: !!loc, path: loc && loc.path, tag, unknownVersion: !!loc && !tag,
     latest: latest ? { tag: latest.tag, date: latest.date, size: latest.asset ? latest.asset.size : 0 } : null,
     update: !!(loc && latest && latest.asset && tag !== latest.tag),

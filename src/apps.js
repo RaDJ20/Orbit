@@ -1,11 +1,12 @@
 // Liste des applications gérées par Orbit.
 // type « portable » : un seul .exe, rangé par Orbit dans son dossier d'applis.
 // type « nsis » / « inno » : un installateur, lancé en mode silencieux.
+// Fond de l'appli : ui/banners/<id>.webp ; bannerPos = cadrage quand l'image est rognée (CSS object-position).
 module.exports = [
   {
     id: 'framex', name: 'FrameX', repo: 'FrameX', asset: /^FrameX-Setup\.exe$/i,
     type: 'nsis', exe: 'FrameX.exe', regName: 'FrameX', defaultDir: '%LOCALAPPDATA%\\Programs\\FrameX',
-    tagline: 'Éditeur vidéo',
+    tagline: 'Éditeur vidéo', bannerPos: '22% center',
     desc: 'Monte tes vidéos comme un pro : effets, textes animés, musique, voix studio, export HD.',
     color: '#22d3ee', color2: '#6366f1',
   },
@@ -35,7 +36,7 @@ module.exports = [
   {
     id: 'applyflow', name: 'ApplyFlow', repo: 'ApplyFlow', asset: /^ApplyFlow-Setup\.exe$/i,
     type: 'nsis', exe: 'ApplyFlow.exe', regName: 'ApplyFlow', defaultDir: '%LOCALAPPDATA%\\Programs\\ApplyFlow',
-    tagline: 'Recherche d’alternance',
+    tagline: 'Recherche d’alternance', bannerPos: '100% center',
     desc: 'Cherche des offres d’alternance près de chez toi toutes les 6 heures, prépare tes messages et suit tes candidatures.',
     color: '#4b3cf5', color2: '#00c4a7',
   },
