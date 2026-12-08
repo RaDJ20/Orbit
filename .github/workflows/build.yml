@@ -21,7 +21,7 @@ jobs:
       - name: Numéro de version
         shell: bash
         run: |
-          V="1.0.${{ github.run_number }}"
+          V="2.0.${{ github.run_number }}"
           npm version "$V" --no-git-tag-version --allow-same-version
           echo "V=$V" >> "$GITHUB_ENV"
       - run: npm ci

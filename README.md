@@ -12,6 +12,11 @@ Le launcher Windows qui installe, met à jour et lance mes applications :
 Quand une nouvelle Release sort sur GitHub, Orbit la voit (au démarrage puis toutes les 30 minutes), la télécharge et l'installe.
 On n'a plus besoin de réinstaller le .exe soi-même. Orbit se met aussi à jour lui-même.
 
+## L'interface (Orbit 2)
+
+Façon launcher de jeux : **Accueil** (carrousel des applis, « Reprendre », mises à jour, dernières nouveautés), **Bibliothèque** (jaquettes, filtres, tri, recherche avec Ctrl+F), **fiche** de chaque appli, **Téléchargements** (en cours, file d'attente, historique) et **Profils** (favoris et temps d'utilisation par personne, choix du profil au démarrage).
+Les profils et le temps d'utilisation sont enregistrés sur le PC, dans `state.json` (dossier de données d'Orbit).
+
 ## Comment ça marche
 
 - `src/apps.js` : la liste des applis. Pour en ajouter une, ajoute une ligne (dépôt, nom du fichier de la Release, type).
@@ -36,7 +41,7 @@ Quand elle expire, il suffit d'en créer une nouvelle et de refaire les étapes 
 
 ## Publier une nouvelle version d'Orbit
 
-Envoyer sur `main` : GitHub Actions fabrique `Orbit-Setup.exe` (version 1.0.N) et crée la Release. Les Orbit déjà installés se mettent à jour tout seuls.
+Envoyer sur `main` : GitHub Actions fabrique `Orbit-Setup.exe` (version 2.0.N) et crée la Release. Les Orbit déjà installés se mettent à jour tout seuls.
 
 ## Tester sur le PC
 

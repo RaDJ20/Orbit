@@ -14,22 +14,52 @@ gh.setToken(token);
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
+// ORBIT_DATA : dossier de données séparé pour tester sans toucher aux vrais réglages
+if (process.env.ORBIT_DATA && !app.isPackaged) app.setPath('userData', process.env.ORBIT_DATA);
 const DATA = app.getPath('userData');
 const APPS_DIR = path.join(process.env.LOCALAPPDATA || DATA, 'Orbit', 'apps');
 const DL_DIR = path.join(os.tmpdir(), 'orbit-downloads');
 const STATE_F = path.join(DATA, 'state.json');
-let state = { apps: {}, settings: { autoUpdate: true, minimizeOnLaunch: true, startWithWindows: false } };
+let state = { apps: {}, settings: { autoUpdate: true, minimizeOnLaunch: true, startWithWindows: false, askProfile: true }, profiles: [], current: null, history: [] };
 try { const s = JSON.parse(fs.readFileSync(STATE_F, 'utf8')); state = { ...state, ...s, settings: { ...state.settings, ...(s.settings || {}) } }; } catch (e) {}
+if (!Array.isArray(state.profiles)) state.profiles = [];
+if (!Array.isArray(state.history)) state.history = [];
 const saveState = () => { try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(STATE_F, JSON.stringify(state, null, 2)); } catch (e) {} };
 
 let win = null;
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 const remote = {};   // dernières versions trouvées sur GitHub, par appli
 const busy = new Set();
+const sessions = {}; // applis lancées depuis Orbit et encore ouvertes : { start, last, profile }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── Profils : chacun a ses favoris et son temps passé dans chaque appli ── */
+const prof = id => state.profiles.find(p => p.id === (id || state.current)) || null;
+const pub = () => ({ profiles: state.profiles, current: state.current, running: Object.keys(sessions), history: state.history.slice(0, 40) });
+const pushStats = () => send('stats', pub());
+function logHistory(id, kind, tag) { state.history.unshift({ id, kind, tag: tag || null, at: Date.now() }); state.history = state.history.slice(0, 40); saveState(); }
+
+/* Compte le temps passé dans une appli lancée depuis Orbit (vérifié toutes les 15 s) */
+async function track(a) {
+  if (sessions[a.id]) return;
+  const s = sessions[a.id] = { start: Date.now(), last: Date.now(), profile: state.current };
+  pushStats();
+  await wait(8000);
+  for (;;) {
+    const on = await inst.isRunning(a.exe).catch(() => false);
+    const now = Date.now();
+    if (!on) break;
+    const p = prof(s.profile);
+    if (p) { const st = p.stats[a.id] = p.stats[a.id] || { launches: 0, seconds: 0, last: 0 }; st.seconds += (now - s.last) / 1000; st.last = now; saveState(); }
+    s.last = now; pushStats();
+    await wait(15000);
+  }
+  delete sessions[a.id]; pushStats();
+}
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 740, minWidth: 940, minHeight: 600, frame: false, backgroundColor: '#09090c', show: false,
+    width: 1280, height: 800, minWidth: 1020, minHeight: 640, frame: false, backgroundColor: '#0c0c0f', show: false,
     icon: path.join(__dirname, '..', 'build', 'icon.png'), title: 'Orbit',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: !app.isPackaged },
   });
@@ -75,7 +105,7 @@ async function checkRemote() {
 }
 
 /* Télécharge et installe la dernière version */
-async function update(id, { force = false } = {}) {
+async function update(id, { force = false, kind = 'update' } = {}) {
   const a = APPS.find(x => x.id === id); const r = remote[id];
   if (!a || busy.has(id)) return;
   if (!r || !r.latest || !r.latest.asset) throw new Error(r && r.error ? r.error : 'Aucune version à télécharger');
@@ -101,6 +131,7 @@ async function update(id, { force = false } = {}) {
     send('progress', { id, phase: 'install', pct: 1 });
     const p = await inst.install(a, file, APPS_DIR);
     state.apps[id] = { tag: r.latest.tag, path: p, at: Date.now() }; saveState();
+    logHistory(id, kind === 'install' ? 'install' : 'update', r.latest.tag);
     try { fs.rmSync(file, { force: true }); } catch (e) {}
     return { ok: true, tag: r.latest.tag };
   } finally { busy.delete(id); send('progress', { id, phase: 'done' }); }
@@ -135,12 +166,36 @@ function selfUpdate() {
 }
 
 /* ── Échanges avec l'interface ── */
-ipcMain.handle('list', async (e, refresh) => { if (refresh || !Object.keys(remote).length) await checkRemote(); return { apps: await allInfo(), settings: state.settings, version: app.getVersion(), token: gh.hasToken() }; });
-ipcMain.handle('update', async (e, id, force) => { try { return (await update(id, { force })) || {}; } catch (err) { return { error: err.message }; } });
+ipcMain.handle('list', async (e, refresh) => { if (refresh || !Object.keys(remote).length) await checkRemote(); return { apps: await allInfo(), settings: state.settings, version: app.getVersion(), token: gh.hasToken(), ...pub() }; });
+ipcMain.handle('update', async (e, id, force, kind) => { try { return (await update(id, { force, kind })) || {}; } catch (err) { return { error: err.message }; } });
+ipcMain.handle('profiles', () => ({ ...pub(), settings: state.settings }));
+ipcMain.handle('profile:save', (e, d) => {
+  const name = String((d && d.name) || '').trim().slice(0, 24); if (!name) return pub();
+  const color = Math.abs(parseInt(d.color, 10) || 0) % 8;
+  const p = d.id && prof(d.id);
+  if (p) { p.name = name; p.color = color; }
+  else { const n = { id: 'p' + Date.now().toString(36), name, color, created: Date.now(), favorites: [], stats: {} }; state.profiles.push(n); state.current = n.id; }
+  saveState(); return pub();
+});
+ipcMain.handle('profile:delete', (e, id) => {
+  if (state.profiles.length < 2) return pub();
+  state.profiles = state.profiles.filter(p => p.id !== id);
+  if (!prof()) state.current = state.profiles[0].id;
+  saveState(); return pub();
+});
+ipcMain.handle('profile:use', (e, id) => { if (state.profiles.some(p => p.id === id)) { state.current = id; saveState(); } return pub(); });
+ipcMain.handle('fav', (e, appId) => {
+  const p = prof(); if (!p || !APPS.some(a => a.id === appId)) return pub();
+  p.favorites = p.favorites.includes(appId) ? p.favorites.filter(x => x !== appId) : [...p.favorites, appId];
+  saveState(); return pub();
+});
 ipcMain.handle('launch', async (e, id) => {
   const a = APPS.find(x => x.id === id); const loc = await inst.detect(a, APPS_DIR);
   if (!loc) return { error: a.name + ' n’est pas installée' };
   try { inst.launch(loc.path); } catch (err) { return { error: 'Impossible de lancer ' + a.name }; }
+  const p = prof();
+  if (p) { const st = p.stats[id] = p.stats[id] || { launches: 0, seconds: 0, last: 0 }; st.launches++; st.last = Date.now(); saveState(); }
+  track(a);
   if (state.settings.minimizeOnLaunch && win) setTimeout(() => win.minimize(), 400);
   return { ok: true };
 });
@@ -150,7 +205,7 @@ ipcMain.handle('uninstall', async (e, id) => {
   busy.add(id); send('progress', { id, phase: 'uninstall' });
   try { await inst.uninstall(a, APPS_DIR);
     // le désinstalleur Windows continue un peu en arrière-plan : on attend qu'il ait fini (30 s max)
-    for (let i = 0; i < 60 && await inst.detect(a, APPS_DIR); i++) await new Promise(r => setTimeout(r, 500)); delete state.apps[id]; saveState(); return { ok: true }; }
+    for (let i = 0; i < 60 && await inst.detect(a, APPS_DIR); i++) await new Promise(r => setTimeout(r, 500)); delete state.apps[id]; logHistory(id, 'uninstall'); return { ok: true }; }
   catch (err) { return { error: err.message }; }
   finally { busy.delete(id); send('progress', { id, phase: 'done' }); }
 });
